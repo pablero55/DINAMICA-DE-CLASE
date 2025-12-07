@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gabinete de Crisis: Operación 1511</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .tech-font {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 10;
+            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(34, 197, 94, 0.04) 50%, rgba(0,0,0,0) 100%);
+            opacity: 0.1;
+            position: absolute;
+            bottom: 100%;
+            animation: scanline 10s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100px; }
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+            border-color: var(--theme-color, #3b82f6);
+        }
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .hidden-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .visible-section {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+    <div class="scanline"></div>
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-700 p-4 sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-shield-halved text-red-500 text-2xl animate-pulse-slow"></i>
+                <div>
+                    <h1 class="text-xl font-bold tracking-wider tech-font text-white">GABINETE DE CRISIS <span class="text-red-500">112</span></h1>
+                    <p class="text-xs text-slate-400">Sistema de Entrenamiento Táctico MP1511</p>
+                </div>
+            </div>
+            <div class="text-right hidden md:block">
+                <div id="clock" class="tech-font text-green-400 text-lg">00:00:00</div>
+                <div class="text-xs text-slate-500">DEFCON 3: SIMULACIÓN ACTIVA</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container mx-auto flex-grow p-4 md:p-8">
+        
+        <!-- VISTA 1: SELECCIÓN DE ROL -->
+        <section id="view-roles" class="visible-section">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-white">Identificación de Unidad</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Seleccionad vuestro Rol Táctico. Cada equipo tiene una responsabilidad crítica en la cadena de mando. Su elección determinará sus objetivos.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Rol 1: Planificadores -->
+                <div onclick="selectRole('planificadores')" class="bg-slate-800 border border-slate-700 rounded-xl p-6 cursor-pointer card-hover transition-all duration-300 group" style="--theme-color: #3b82f6;">
+                    <div class="w-14 h-14 rounded-full bg-blue-900/30 flex items-center justify-center mb-4 group-hover:bg-blue-600 transition-colors">
+                        <i class="fa-solid fa-brain text-blue-400 group-hover:text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Los Planificadores</h3>
+                    <p class="text-blue-400 text-sm font-bold mb-3 tracking-widest">EL CEREBRO</p>
+                    <p class="text-slate-400 text-sm mb-4">Normativa, prevención y análisis de riesgos. (MP 1501, 1502, 1503).</p>
+                    <div class="text-xs text-slate-500 italic border-l-2 border-blue-500 pl-3">"Si no está escrito en el plan, no existe."</div>
+                </div>
+
+                <!-- Rol 2: Logísticos -->
+                <div onclick="selectRole('logisticos')" class="bg-slate-800 border border-slate-700 rounded-xl p-6 cursor-pointer card-hover transition-all duration-300 group" style="--theme-color: #eab308;">
+                    <div class="w-14 h-14 rounded-full bg-yellow-900/30 flex items-center justify-center mb-4 group-hover:bg-yellow-600 transition-colors">
+                        <i class="fa-solid fa-boxes-packing text-yellow-400 group-hover:text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Logísticos y Gestores</h3>
+                    <p class="text-yellow-400 text-sm font-bold mb-3 tracking-widest">EL ESCUDO</p>
+                    <p class="text-slate-400 text-sm mb-4">Recursos, suministros y atención a víctimas. (MP 1510, 1509).</p>
+                    <div class="text-xs text-slate-500 italic border-l-2 border-yellow-500 pl-3">"Sin suministros y sin descanso, el operativo cae."</div>
+                </div>
+
+                <!-- Rol 3: Intervinientes -->
+                <div onclick="selectRole('intervinientes')" class="bg-slate-800 border border-slate-700 rounded-xl p-6 cursor-pointer card-hover transition-all duration-300 group" style="--theme-color: #ef4444;">
+                    <div class="w-14 h-14 rounded-full bg-red-900/30 flex items-center justify-center mb-4 group-hover:bg-red-600 transition-colors">
+                        <i class="fa-solid fa-fire-extinguisher text-red-400 group-hover:text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Los Intervinientes</h3>
+                    <p class="text-red-400 text-sm font-bold mb-3 tracking-widest">LA ACCIÓN</p>
+                    <p class="text-slate-400 text-sm mb-4">Ejecución táctica en terreno: Fuego, Rescate. (MP 1504-1508).</p>
+                    <div class="text-xs text-slate-500 italic border-l-2 border-red-500 pl-3">"La teoría debe funcionar en el barro."</div>
+                </div>
+
+                <!-- Rol 4: Emprendedores -->
+                <div onclick="selectRole('emprendedores')" class="bg-slate-800 border border-slate-700 rounded-xl p-6 cursor-pointer card-hover transition-all duration-300 group" style="--theme-color: #10b981;">
+                    <div class="w-14 h-14 rounded-full bg-green-900/30 flex items-center justify-center mb-4 group-hover:bg-green-600 transition-colors">
+                        <i class="fa-solid fa-chart-line text-green-400 group-hover:text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Los Emprendedores</h3>
+                    <p class="text-green-400 text-sm font-bold mb-3 tracking-widest">LA VIABILIDAD</p>
+                    <p class="text-slate-400 text-sm mb-4">Innovación, costes y sostenibilidad del proyecto. (MP 1513, 1511).</p>
+                    <div class="text-xs text-slate-500 italic border-l-2 border-green-500 pl-3">"¿Es esto viable y sostenible?"</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 2: ESCENARIO Y ANÁLISIS -->
+        <section id="view-scenario" class="hidden-section max-w-4xl mx-auto">
+            <!-- Barra de estado del equipo -->
+            <div class="bg-slate-800 rounded-lg p-4 mb-8 flex items-center justify-between border-l-4 border-blue-500 shadow-md">
+                <div>
+                    <span class="text-slate-400 text-xs uppercase">Unidad Activa</span>
+                    <h3 id="active-team-name" class="text-xl font-bold text-white">NOMBRE EQUIPO</h3>
+                </div>
+                <button onclick="resetApp()" class="text-slate-400 hover:text-white text-sm hover:underline">Cambiar Unidad</button>
+            </div>
+
+            <!-- Escenario -->
+            <div class="relative bg-slate-900 border border-red-900/50 rounded-xl overflow-hidden mb-8">
+                <div class="absolute top-0 left-0 w-full h-1 bg-red-600 animate-pulse"></div>
+                <div class="p-6 md:p-8">
+                    <div class="flex items-start gap-4 mb-4">
+                        <i class="fa-solid fa-triangle-exclamation text-red-500 text-3xl mt-1"></i>
+                        <div>
+                            <h2 class="text-2xl font-bold text-white tech-font mb-2">ALERTA ENTRANTE: SERRA CALDERONA</h2>
+                            <p class="text-red-400 text-sm font-bold uppercase tracking-wider">Prioridad: Crítica | Incidente: IUF</p>
+                        </div>
+                    </div>
+                    <div class="bg-black/30 p-4 rounded border border-slate-700 font-mono text-green-400 text-sm leading-relaxed">
+                        > INFORME INICIAL:<br>
+                        > Se declara Incendio de Interfaz Urbano-Forestal (IUF) en urbanización de la Serra Calderona.<br>
+                        > CONDICIONES: Viento fuerte racheado.<br>
+                        > ESTADO VIAL: Colapso total en carreteras de salida.<br>
+                        > INFRAESTRUCTURA: Corte suministro eléctrico y de agua en la zona.<br>
+                        > POBLACIÓN: Pánico en aumento. Evacuación desordenada.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Análisis -->
+            <div class="bg-slate-800 rounded-xl p-6 md:p-8 shadow-xl border border-slate-700">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold">1</div>
+                    <h3 class="text-xl font-bold text-white">Fase 1: Detectando el "Hueco"</h3>
+                </div>
+                
+                <p class="text-slate-300 mb-6">Desde la perspectiva de vuestro rol, analizad el escenario. ¿Qué está fallando? ¿Qué debilidad crítica del sistema pondría en peligro vidas ahora mismo?</p>
+
+                <div class="mb-4">
+                    <label class="block text-slate-400 text-sm font-bold mb-2">Identificar Fallo Crítico:</label>
+                    <textarea id="input-fallo" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-3 text-white focus:outline-none focus:border-indigo-500 transition-colors h-24" placeholder="Ej: No hay presión en los hidrantes por el corte de luz, o los protocolos de evacuación están obsoletos..."></textarea>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-slate-400 text-sm font-bold mb-2">¿Por qué es un problema grave?</label>
+                    <textarea id="input-consecuencia" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-3 text-white focus:outline-none focus:border-indigo-500 transition-colors h-24" placeholder="Explica las consecuencias si no se soluciona..."></textarea>
+                </div>
+
+                <button onclick="submitAnalysis()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
+                    <span>Confirmar Diagnóstico</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- VISTA 3: GENERADOR DE PROYECTO -->
+        <section id="view-project" class="hidden-section max-w-4xl mx-auto">
+            <div class="bg-slate-800 rounded-xl p-6 md:p-8 shadow-xl border border-slate-700">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center text-white font-bold">2</div>
+                    <h3 class="text-xl font-bold text-white">Fase 2: La Solución (Proyecto MP 1511)</h3>
+                </div>
+
+                <div class="bg-indigo-900/30 border border-indigo-500/30 p-4 rounded-lg mb-6">
+                    <h4 class="text-indigo-400 text-sm font-bold uppercase mb-1">Fallo Detectado:</h4>
+                    <p id="display-fallo" class="text-white italic">...</p>
+                </div>
+
+                <p class="text-slate-300 mb-6">Transformad ese fallo en una oportunidad. Vuestra tarea es diseñar el título de un <strong>Trabajo de Fin de Grado</strong> que solucione este problema integrando varios módulos.</p>
+
+                <div class="mb-6">
+                    <label class="block text-slate-400 text-sm font-bold mb-2">Título del Proyecto:</label>
+                    <input type="text" id="input-titulo" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-3 text-white focus:outline-none focus:border-green-500 transition-colors" placeholder="Ej: Diseño de un protocolo de...">
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-slate-400 text-sm font-bold mb-2">Módulos Profesionales Implicados (Selecciona al menos 2):</label>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <label class="flex items-center space-x-2 bg-slate-900 p-2 rounded border border-slate-700 cursor-pointer hover:bg-slate-700">
+                            <input type="checkbox" name="modules" value="MP1501" class="form-checkbox text-green-500"> <span class="text-sm">MP1501 Planificación</span>
+                        </label>
+                        <label class="flex items-center space-x-2 bg-slate-900 p-2 rounded border border-slate-700 cursor-pointer hover:bg-slate-700">
+                            <input type="checkbox" name="modules" value="MP1502" class="form-checkbox text-green-500"> <span class="text-sm">MP1502 Riesgos</span>
+                        </label>
+                        <label class="flex items-center space-x-2 bg-slate-900 p-2 rounded border border-slate-700 cursor-pointer hover:bg-slate-700">
+                            <input type="checkbox" name="modules" value="MP1503" class="form-checkbox text-green-500"> <span class="text-sm">MP1503 Formación</span>
+                        </label>
+                        <label class="flex items-center space-x-2 bg-slate-900 p-2 rounded border border-slate-700 cursor-pointer hover:bg-slate-700">
+                            <input type="checkbox" name="modules" value="MP1510" class="form-checkbox text-green-500"> <span class="text-sm">MP1510 Recursos</span>
+                        </label>
+                        <label class="flex items-center space-x-2 bg-slate-900 p-2 rounded border border-slate-700 cursor-pointer hover:bg-slate-700">
+                            <input type="checkbox" name="modules" value="MP1509" class="form-checkbox text-green-500"> <span class="text-sm">MP1509 Apoyo</span>
+                        </label>
+                        <label class="flex items-center space-x-2 bg-slate-900 p-2 rounded border border-slate-700 cursor-pointer hover:bg-slate-700">
+                            <input type="checkbox" name="modules" value="MP1513" class="form-checkbox text-green-500"> <span class="text-sm">MP1513 Empresa</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button onclick="submitProject()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
+                    <span>Validar Proyecto</span>
+                    <i class="fa-solid fa-check"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- VISTA 4: CHECK DE VIABILIDAD -->
+        <section id="view-audit" class="hidden-section max-w-4xl mx-auto">
+            <div class="bg-slate-800 rounded-xl p-6 md:p-8 shadow-xl border border-slate-700 text-center">
+                <div class="inline-block p-4 rounded-full bg-slate-700 mb-4">
+                    <i class="fa-solid fa-magnifying-glass-chart text-4xl text-blue-400"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-2">Auditoría Final (El GPS)</h2>
+                <p class="text-slate-400 mb-8">Para que vuestro proyecto sea aprobado como TFG, debe pasar las 3 pruebas de fuego.</p>
+
+                <div class="space-y-4 text-left max-w-lg mx-auto mb-8">
+                    <div class="flex items-start gap-3 p-4 bg-slate-900 rounded-lg border border-slate-700" id="check1-container">
+                        <input type="checkbox" id="check1" class="mt-1 w-5 h-5 text-green-600 rounded focus:ring-green-600 bg-gray-700 border-gray-600" onchange="checkAudit()">
+                        <div>
+                            <label for="check1" class="font-bold text-white cursor-pointer select-none">1. ¿Responde a un problema real?</label>
+                            <p class="text-xs text-slate-500">¿Existe esta necesidad en un municipio o servicio concreto?</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-4 bg-slate-900 rounded-lg border border-slate-700" id="check2-container">
+                        <input type="checkbox" id="check2" class="mt-1 w-5 h-5 text-green-600 rounded focus:ring-green-600 bg-gray-700 border-gray-600" onchange="checkAudit()">
+                        <div>
+                            <label for="check2" class="font-bold text-white cursor-pointer select-none">2. ¿Es legal y normativo?</label>
+                            <p class="text-xs text-slate-500">¿Cumple con la Ley 13/2010 y el PTE-CV?</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-4 bg-slate-900 rounded-lg border border-slate-700" id="check3-container">
+                        <input type="checkbox" id="check3" class="mt-1 w-5 h-5 text-green-600 rounded focus:ring-green-600 bg-gray-700 border-gray-600" onchange="checkAudit()">
+                        <div>
+                            <label for="check3" class="font-bold text-white cursor-pointer select-none">3. ¿Es económicamente viable?</label>
+                            <p class="text-xs text-slate-500">¿Se puede pagar? ¿Es sostenible?</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="final-success" class="hidden">
+                    <div class="bg-green-500/20 border border-green-500 text-green-400 p-4 rounded-lg mb-6 animate-pulse">
+                        <i class="fa-solid fa-check-circle mr-2"></i> PROYECTO VIABLE - LISTO PARA DESPEGUE
+                    </div>
+                    <button onclick="showCertificate()" class="bg-white text-slate-900 hover:bg-slate-200 font-bold py-3 px-8 rounded-full transition-colors shadow-lg shadow-white/10">
+                        Generar Certificado del Equipo
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 5: CERTIFICADO -->
+        <section id="view-certificate" class="hidden-section max-w-3xl mx-auto text-center">
+            <div class="bg-slate-800 border-4 border-double border-yellow-600 p-8 md:p-12 relative overflow-hidden shadow-2xl">
+                <!-- Watermark -->
+                <i class="fa-solid fa-medal absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-9xl text-white opacity-5 pointer-events-none"></i>
+                
+                <h2 class="text-3xl md:text-4xl font-bold text-yellow-500 mb-2 tech-font uppercase">Aprobación de Proyecto</h2>
+                <div class="w-32 h-1 bg-yellow-600 mx-auto mb-8"></div>
+
+                <div class="mb-8">
+                    <p class="text-slate-400 text-sm uppercase tracking-widest mb-1">Unidad Responsable</p>
+                    <h3 id="cert-team" class="text-2xl font-bold text-white">NOMBRE EQUIPO</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 text-left">
+                    <div class="bg-slate-900 p-4 rounded border border-slate-700">
+                        <p class="text-xs text-slate-500 uppercase mb-1">Amenaza Detectada</p>
+                        <p id="cert-fallo" class="text-white text-sm">...</p>
+                    </div>
+                    <div class="bg-slate-900 p-4 rounded border border-slate-700">
+                        <p class="text-xs text-slate-500 uppercase mb-1">Módulos Integrados</p>
+                        <p id="cert-modules" class="text-blue-400 text-sm font-mono">...</p>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <p class="text-slate-400 text-sm uppercase tracking-widest mb-2">Título del Proyecto MP1511</p>
+                    <div class="bg-white/5 p-4 rounded-lg border border-white/10">
+                        <h1 id="cert-title" class="text-2xl md:text-3xl font-bold text-green-400 italic">"..."</h1>
+                    </div>
+                </div>
+
+                <button onclick="location.reload()" class="text-slate-500 hover:text-white text-sm underline">
+                    Reiniciar Simulación
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 p-4 text-center text-slate-600 text-xs">
+        <p>Herramienta educativa basada en "Dinámica de Clase: El Gabinete de Crisis". Módulo 1511.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // State
+        const state = {
+            role: null,
+            roleName: '',
+            fallo: '',
+            consecuencia: '',
+            titulo: '',
+            modulos: []
+        };
+
+        // Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('es-ES');
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Navigation
+        function switchView(fromId, toId) {
+            document.getElementById(fromId).classList.remove('visible-section');
+            document.getElementById(fromId).classList.add('hidden-section');
+            
+            setTimeout(() => {
+                document.getElementById(fromId).style.display = 'none';
+                document.getElementById(toId).style.display = 'block';
+                
+                // Small delay to allow display block to render before opacity transition
+                setTimeout(() => {
+                    document.getElementById(toId).classList.remove('hidden-section');
+                    document.getElementById(toId).classList.add('visible-section');
+                }, 50);
+            }, 500);
+        }
+
+        // Logic
+        function selectRole(roleKey) {
+            const roles = {
+                'planificadores': 'Los Planificadores',
+                'logisticos': 'Logísticos y Gestores',
+                'intervinientes': 'Los Intervinientes',
+                'emprendedores': 'Los Emprendedores'
+            };
+            state.role = roleKey;
+            state.roleName = roles[roleKey];
+            
+            document.getElementById('active-team-name').innerText = state.roleName;
+            
+            // Color theme adjustment based on role (simple border change)
+            const colors = {
+                'planificadores': 'border-blue-500',
+                'logisticos': 'border-yellow-500',
+                'intervinientes': 'border-red-500',
+                'emprendedores': 'border-green-500'
+            };
+            
+            switchView('view-roles', 'view-scenario');
+        }
+
+        function submitAnalysis() {
+            const fallo = document.getElementById('input-fallo').value;
+            const consecuencia = document.getElementById('input-consecuencia').value;
+
+            if(!fallo || !consecuencia) {
+                alert("Debes identificar el fallo y sus consecuencias antes de proceder.");
+                return;
+            }
+
+            state.fallo = fallo;
+            state.consecuencia = consecuencia;
+            
+            document.getElementById('display-fallo').innerText = `"${fallo}"`;
+            switchView('view-scenario', 'view-project');
+        }
+
+        function submitProject() {
+            const titulo = document.getElementById('input-titulo').value;
+            const checkboxes = document.querySelectorAll('input[name="modules"]:checked');
+            
+            if(!titulo) {
+                alert("El proyecto necesita un título.");
+                return;
+            }
+            if(checkboxes.length < 2) {
+                alert("Un proyecto integrador debe involucrar al menos 2 módulos profesionales.");
+                return;
+            }
+
+            state.titulo = titulo;
+            state.modulos = Array.from(checkboxes).map(cb => cb.value);
+
+            switchView('view-project', 'view-audit');
+        }
+
+        function checkAudit() {
+            const c1 = document.getElementById('check1').checked;
+            const c2 = document.getElementById('check2').checked;
+            const c3 = document.getElementById('check3').checked;
+
+            const container1 = document.getElementById('check1-container');
+            const container2 = document.getElementById('check2-container');
+            const container3 = document.getElementById('check3-container');
+
+            // Visual feedback
+            if(c1) container1.classList.add('bg-green-900/20', 'border-green-700');
+            else container1.classList.remove('bg-green-900/20', 'border-green-700');
+
+            if(c2) container2.classList.add('bg-green-900/20', 'border-green-700');
+            else container2.classList.remove('bg-green-900/20', 'border-green-700');
+
+            if(c3) container3.classList.add('bg-green-900/20', 'border-green-700');
+            else container3.classList.remove('bg-green-900/20', 'border-green-700');
+
+            if(c1 && c2 && c3) {
+                document.getElementById('final-success').classList.remove('hidden');
+            } else {
+                document.getElementById('final-success').classList.add('hidden');
+            }
+        }
+
+        function showCertificate() {
+            document.getElementById('cert-team').innerText = state.roleName;
+            document.getElementById('cert-fallo').innerText = state.fallo;
+            document.getElementById('cert-modules').innerText = state.modulos.join(' + ');
+            document.getElementById('cert-title').innerText = state.titulo;
+
+            switchView('view-audit', 'view-certificate');
+        }
+
+        function resetApp() {
+            if(confirm("¿Reiniciar la simulación? Se perderán los datos actuales.")) {
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
